@@ -36,7 +36,16 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         working-directory: source
-        run: gradle assembleDebug --stacktrace
+        run: |
+          cat > /tmp/jvm-fix.gradle <<'EOF'
+          allprojects {
+            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+              sourceCompatibility = '17'
+              targetCompatibility = '17'
+            }
+          }
+          EOF
+          gradle --init-script /tmp/jvm-fix.gradle assembleDebug --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
