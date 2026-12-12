@@ -19,6 +19,12 @@ jobs:
           unzip -o AI-Cartoon-Studio-Pro-GitHub-Project.zip -d source
           echo "Project files:"
           find source -maxdepth 5 -type f | sort
+      - name: Align Java and Kotlin JVM targets
+        working-directory: source
+        run: |
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g; s/"1.8"/"17"/g' app/build.gradle.kts
+          echo "Updated app build configuration:"
+          grep -nE 'sourceCompatibility|targetCompatibility|jvmTarget' app/build.gradle.kts || true
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
